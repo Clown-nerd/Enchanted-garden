@@ -2,29 +2,24 @@
 
 @layer base {
   :root {
-    --midnight-navy: #0f1b2b;
-    --deep-winter-blue: #18283b;
-    --twilight-blue: #293e54;
-    --archway-mist: #5c6f7f;
-    --frozen-blue-grey: #a8b7c4;
-    --snow-white: #f2f3f2;
-    --frost-mist: #dce4ea;
-    --champagne-gold: #f4c878;
+    --midnight-evergreen: #172B25;
+    --forest-green: #315640;
+    --champagne-gold: #D9B66F;
+    --antique-gold: #AA8145;
+    --warm-ivory: #F5EBDD;
+    --snow-cream: #FFF9EF;
+    --blush-rose: #DDA5A3;
+    --apricot: #E9B28D;
+    --archway-mist: #243831;
+    --frozen-blue-grey: #b8c5be;
     --fairy-gold: #ffd996;
-    --soft-candlelight: #ffe9c4;
-    --amber-glow: #d9964a;
-    --blush-pink: #f5cfd2;
-    --dusty-rose: #dca4ae;
-    --deep-rose: #b3263e;
-    --soft-lavender: #a98cbf;
-    --violet: #70518e;
-    --winter-teal: #53bfc0;
-    --muted-evergreen: #2d3d34;
+    --soft-candlelight: #ffeaac;
+    --amber-glow: #aa8145;
   }
 
   html {
-    background-color: #0d1a2c;
-    color: #f1f4f3;
+    background-color: #172B25;
+    color: #F5EBDD;
     font-family: 'Fraunces', Georgia, serif;
     scroll-behavior: smooth;
   }
@@ -32,7 +27,7 @@
   body {
     margin: 0;
     overflow-x: hidden;
-    background-color: #0d1a2c;
+    background-color: #172B25;
   }
 }
 

@@ -218,11 +218,11 @@ export const GardenCanvas: React.FC<GardenCanvasProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgArchway = new THREE.Color('#394b5b'); // Misty twilight slate from Reference 1
-    const bgMidnight = new THREE.Color('#0f1b2b'); // Deep winter garden sky from Reference 2
+    const bgArchway = new THREE.Color('#243831'); // Warm evergreen archway mist
+    const bgMidnight = new THREE.Color('#172B25'); // Midnight evergreen winter garden sky
     const currentBg = bgArchway.clone();
     scene.background = currentBg;
-    scene.fog = new THREE.FogExp2('#394b5b', 0.024);
+    scene.fog = new THREE.FogExp2('#243831', 0.022);
 
     // Mandatory studio environment reflection map
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -242,8 +242,8 @@ export const GardenCanvas: React.FC<GardenCanvasProps> = ({
     camera.position.set(0, 1.75, 6.4);
     camera.lookAt(0, 1.7, -10);
 
-    // 3-Point Lighting Rig (Warm candlelight key + Cool winter hemisphere + Rim)
-    const hemiLight = new THREE.HemisphereLight('#a8c4dc', '#1f2e42', 0.85);
+    // 3-Point Lighting Rig (Warm golden sun key + Evergreen hemisphere + Warm rim)
+    const hemiLight = new THREE.HemisphereLight('#d9b66f', '#172B25', 0.95);
     scene.add(hemiLight);
 
     const previewParams = new URLSearchParams(window.location.search);
@@ -255,7 +255,7 @@ export const GardenCanvas: React.FC<GardenCanvasProps> = ({
         ? THREE.MathUtils.clamp(previewBloomRaw, 0, 1)
         : 1.0;
 
-    const keyLight = new THREE.DirectionalLight('#ffe4ba', 1.55);
+    const keyLight = new THREE.DirectionalLight('#ffeaac', 1.7);
     keyLight.position.set(10, 20, 12);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.width = isMobile ? 1024 : 2048;
@@ -271,12 +271,12 @@ export const GardenCanvas: React.FC<GardenCanvasProps> = ({
     scene.add(keyLight);
     scene.add(keyLight.target);
 
-    const rimLight = new THREE.DirectionalLight('#53bfc0', 0.45);
+    const rimLight = new THREE.DirectionalLight('#53bcad', 0.5);
     rimLight.position.set(-14, 12, -45);
     scene.add(rimLight);
 
     // Focused warm spotlight following active chapters & bouquet
-    const focusGlowLight = new THREE.PointLight('#ffd996', 2.4, 14, 1.5);
+    const focusGlowLight = new THREE.PointLight('#ffd996', 2.8, 15, 1.4);
     focusGlowLight.position.set(0, 4.2, -24);
     scene.add(focusGlowLight);
 
@@ -652,6 +652,16 @@ export const GardenCanvas: React.FC<GardenCanvasProps> = ({
           fl.headGroup.rotation.set(0.28, 0.35, 0);
         }
       } else {
+        // Optimize shadows during bouquet convergence to prevent mobile frame drop
+        const shouldCastShadow = bouquetBlend < 0.05;
+        for (let i = 0; i < flowers.length; i++) {
+          const fl = flowers[i];
+          fl.root.traverse((n) => {
+            if (n instanceof THREE.Mesh && n.castShadow !== shouldCastShadow) {
+              n.castShadow = shouldCastShadow;
+            }
+          });
+        }
         for (let i = 0; i < flowers.length; i++) {
           const fl = flowers[i];
           const ch = GARDEN_CONFIG.chapters[i];

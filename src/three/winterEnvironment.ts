@@ -484,47 +484,76 @@ export function buildWinterEnvironment(): WinterEnvironmentHandle {
   group.add(starField);
   disposables.push(starFieldGeo, starFieldMat);
 
-  // Silhouetted Pine Trees (composite 3-tier InstancedMesh cones + trunks)
+  // Redesigned Procedural Pine Trees: Multi-tiered irregular branches with snow caps and visible trunks
   const pineCount = GARDEN_CONFIG.environment.pineTreeCount;
-  const pineTierGeo = new THREE.ConeGeometry(1.65, 4.8, 7);
-  pineTierGeo.translate(0, 3.2, 0);
-  const pineUpperGeo = new THREE.ConeGeometry(1.25, 3.8, 7);
-  pineUpperGeo.translate(0, 5.2, 0);
-  const pineTrunkGeo = new THREE.CylinderGeometry(0.22, 0.32, 2.2, 6);
-  pineTrunkGeo.translate(0, 1.1, 0);
+  const pineTier1Geo = new THREE.ConeGeometry(1.8, 3.2, 8);
+  pineTier1Geo.translate(0, 1.8, 0);
+  const pineTier2Geo = new THREE.ConeGeometry(1.4, 2.8, 8);
+  pineTier2Geo.translate(0, 3.6, 0);
+  const pineTier3Geo = new THREE.ConeGeometry(1.0, 2.4, 8);
+  pineTier3Geo.translate(0, 5.2, 0);
+  const pineSnowCapGeo = new THREE.ConeGeometry(0.6, 1.2, 8);
+  pineSnowCapGeo.translate(0, 6.2, 0);
+  const pineTrunkGeo = new THREE.CylinderGeometry(0.24, 0.38, 3.2, 6);
+  pineTrunkGeo.translate(0, 1.5, 0);
+
   const pineMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#13242b'),
-    roughness: 0.92,
+    color: new THREE.Color('#233a30'),
+    roughness: 0.88,
+  });
+  const pineSecondaryMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#172B25'),
+    roughness: 0.9,
+  });
+  const pineSnowCapMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color('#fff9ef'),
+    roughness: 0.82,
   });
   const pineTrunkMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color('#1c191a'),
-    roughness: 0.95,
+    color: new THREE.Color('#3f2b1c'),
+    roughness: 0.94,
   });
-  disposables.push(pineTierGeo, pineUpperGeo, pineTrunkGeo, pineMat, pineTrunkMat);
+  disposables.push(
+    pineTier1Geo,
+    pineTier2Geo,
+    pineTier3Geo,
+    pineSnowCapGeo,
+    pineTrunkGeo,
+    pineMat,
+    pineSecondaryMat,
+    pineSnowCapMat,
+    pineTrunkMat
+  );
 
-  const pineLowerInst = new THREE.InstancedMesh(pineTierGeo, pineMat, pineCount);
-  const pineUpperInst = new THREE.InstancedMesh(pineUpperGeo, pineMat, pineCount);
+  const pineT1Inst = new THREE.InstancedMesh(pineTier1Geo, pineMat, pineCount);
+  const pineT2Inst = new THREE.InstancedMesh(pineTier2Geo, pineSecondaryMat, pineCount);
+  const pineT3Inst = new THREE.InstancedMesh(pineTier3Geo, pineMat, pineCount);
+  const pineSnowInst = new THREE.InstancedMesh(pineSnowCapGeo, pineSnowCapMat, pineCount);
   const pineTrunkInst = new THREE.InstancedMesh(pineTrunkGeo, pineTrunkMat, pineCount);
 
   for (let i = 0; i < pineCount; i++) {
     const side = i % 2 === 0 ? -1 : 1;
     const isHorizon = i > pineCount - 20;
     const px = isHorizon
-      ? (Math.random() - 0.5) * 90
-      : side * (12 + Math.random() * 34);
-    const pz = isHorizon ? -105 - Math.random() * 18 : -16 - Math.random() * 92;
+      ? (Math.random() - 0.5) * 95
+      : side * (12 + Math.random() * 38);
+    const pz = isHorizon ? -108 - Math.random() * 18 : -16 - Math.random() * 95;
     const py = groundHeightAt(px, pz) - 0.2;
-    const scale = 0.85 + Math.random() * 1.15;
+    const scale = 0.8 + Math.random() * 0.75;
+    const tiltX = (Math.random() - 0.5) * 0.08;
+    const tiltZ = (Math.random() - 0.5) * 0.08;
 
     dummy.position.set(px, py, pz);
-    dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+    dummy.rotation.set(tiltX, Math.random() * Math.PI * 2, tiltZ);
     dummy.scale.setScalar(scale);
     dummy.updateMatrix();
-    pineLowerInst.setMatrixAt(i, dummy.matrix);
-    pineUpperInst.setMatrixAt(i, dummy.matrix);
+    pineT1Inst.setMatrixAt(i, dummy.matrix);
+    pineT2Inst.setMatrixAt(i, dummy.matrix);
+    pineT3Inst.setMatrixAt(i, dummy.matrix);
+    pineSnowInst.setMatrixAt(i, dummy.matrix);
     pineTrunkInst.setMatrixAt(i, dummy.matrix);
   }
-  [pineLowerInst, pineUpperInst, pineTrunkInst].forEach((inst) => {
+  [pineT1Inst, pineT2Inst, pineT3Inst, pineSnowInst, pineTrunkInst].forEach((inst) => {
     inst.instanceMatrix.needsUpdate = true;
     inst.computeBoundingSphere();
     group.add(inst);
