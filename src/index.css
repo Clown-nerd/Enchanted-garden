@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --midnight-navy: #0f1b2b;
+    --deep-winter-blue: #18283b;
+    --twilight-blue: #293e54;
+    --archway-mist: #5c6f7f;
+    --frozen-blue-grey: #a8b7c4;
+    --snow-white: #f2f3f2;
+    --frost-mist: #dce4ea;
+    --champagne-gold: #f4c878;
+    --fairy-gold: #ffd996;
+    --soft-candlelight: #ffe9c4;
+    --amber-glow: #d9964a;
+    --blush-pink: #f5cfd2;
+    --dusty-rose: #dca4ae;
+    --deep-rose: #b3263e;
+    --soft-lavender: #a98cbf;
+    --violet: #70518e;
+    --winter-teal: #53bfc0;
+    --muted-evergreen: #2d3d34;
+  }
+
+  html {
+    background-color: #0d1a2c;
+    color: #f1f4f3;
+    font-family: 'Fraunces', Georgia, serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    background-color: #0d1a2c;
+  }
+}
+
+.font-fraunces {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.font-caveat {
+  font-family: 'Caveat', cursive, serif;
+}
+
+/* Subtle cinematic film grain */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Subtle vignette overlay */
+.garden-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(13, 26, 44, 0) 48%,
+    rgba(9, 18, 32, 0.45) 82%,
+    rgba(7, 14, 24, 0.78) 100%
+  );
+}
+
+/* Aged ivory parchment surface for the anniversary letter */
+.ivory-parchment {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(242, 196, 109, 0.14), transparent 52%),
+    radial-gradient(circle at 82% 88%, rgba(217, 149, 166, 0.09), transparent 55%),
+    linear-gradient(168deg, #faf3e3 0%, #f3e8cf 52%, #eadbc0 100%);
+  box-shadow:
+    0 24px 64px rgba(7, 14, 24, 0.65),
+    inset 0 0 42px rgba(176, 138, 82, 0.18),
+    0 0 0 1px rgba(242, 196, 109, 0.4);
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1a2c;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 196, 109, 0.35);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-gentle,
+  .animate-fade-word {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes fadeInWord {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-word {
+  animation: fadeInWord 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
