@@ -39,6 +39,18 @@ export default function App() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [qualityMode, setQualityMode] = useState<QualityMode>('auto');
 
+  // Fetch the small chapter photos in the background so they are ready before
+  // the scroll-driven chapter frame is mounted.
+  useEffect(() => {
+    GARDEN_CONFIG.chapters.forEach(({ photoUrl }) => {
+      if (!photoUrl) return;
+      const image = new Image();
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+      image.src = photoUrl;
+    });
+  }, []);
+
   // Uploaded chapter photos stored cleanly in browser localStorage
   const [uploadedPhotos, setUploadedPhotos] = useState<Record<string, string>>(
     () => {

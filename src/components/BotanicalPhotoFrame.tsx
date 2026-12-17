@@ -70,6 +70,7 @@ export const BotanicalPhotoFrame: React.FC<BotanicalPhotoFrameProps> = ({
             src={activePhoto}
             alt={chapter.photoAlt}
             referrerPolicy="no-referrer"
+            decoding="async"
             onError={() => setImgError(true)}
             className="h-full w-full object-cover"
           />
