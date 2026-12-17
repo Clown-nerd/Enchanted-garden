@@ -20,15 +20,15 @@ For each chapter you can edit:
 You have two options:
 
 ### Option A — Permanent Photos for Deployment (Recommended)
-1. Place your six photos inside `public/photos/` (for example: `public/photos/july.jpg`, `public/photos/august.jpg`, etc.).
-2. In `src/config.ts`, set each chapter's `photoUrl`:
+1. Place your six photos inside `public/photos/` (for example: `public/photos/july.jpg`, `public/photos/august.jpg`, etc.). These files must be committed and deployed with the site so every device can load them.
+2. In `src/config.ts`, set each chapter's `photoUrl` to a site URL (omit the `public` folder):
    ```ts
-   photoUrl: '/photos/july.jpg',
+   photoUrl: `${import.meta.env.BASE_URL}photos/july.jpg`,
    photoCaption: '17 July · Our first photo',
    ```
 
 ### Option B — Instant In-Browser Upload
-On any chapter's keepsake frame, click **Add photo** to select an image directly from your device (stored in the browser's `localStorage` for quick previewing).
+On any chapter's keepsake frame, click **Add photo** to select an image directly from your device. These uploads are stored only in that browser's `localStorage`; they do not sync to another phone or become part of the deployed site. To show a photo to everyone, put it in `public/photos/`, set its `photoUrl` as in Option A, and deploy the project.
 
 ## 3. Customizing the Six 3D Flower Models & Textures (Optional)
 All six flowers (Rose, Peony, Tulip, Lily, Ranunculus, Dahlia) are built as full multi-layered 3D botanical models in Three.js out of the box.
