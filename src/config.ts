@@ -131,7 +131,7 @@ export const GARDEN_CONFIG = {
   soundtrack: {
     title: 'Rewrite the Stars (Piano Instrumental)',
     /** Place your licensed MP3 at public/audio/rewrite-the-stars-piano.mp3 */
-    audioUrl: '/audio/rewrite-the-stars-piano.mp3',
+    audioUrl: '/audio/ Rewrite the Stars - Piano Instrumental .mp3',
     initialVolume: 0.25,
     loop: true,
     fadeInDurationMs: 2000,

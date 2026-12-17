@@ -2,12 +2,14 @@ import { GARDEN_CONFIG } from '../config';
 
 /**
  * SoundEngine manages:
- * 1. The authorized MP3 soundtrack (stays silent until an actual audio file is present)
- * 2. Procedural Web Audio API sound effects for snow scattering, lock unlocking,
- *    chest hinge groaning, and the letter floating out of the chest.
+ * 1. The primary piano soundtrack ("Rewrite the Stars") with automatic autoplay and touch fallback.
+ * 2. Sound effects: dry leaves rustling (`dry-leaves-rustling.mp3`) and chest opening (`chest-opening.mp3`)
+ *    co-produced with Web Audio procedural richness.
  */
 class SoundEngine {
   private audioEl: HTMLAudioElement | null = null;
+  private leafAudioEl: HTMLAudioElement | null = null;
+  private chestAudioEl: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
   private mp3Available: boolean | null = null;
   private isPlaying = false;
@@ -17,6 +19,31 @@ class SoundEngine {
   private lastSnowSfxAt = 0;
 
   private listeners = new Set<() => void>();
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      const handleFirstGesture = () => {
+        if (!this.isPlaying && this.mp3Available !== false) {
+          void this.startMusicAfterGesture();
+        }
+        window.removeEventListener('pointerdown', handleFirstGesture);
+        window.removeEventListener('keydown', handleFirstGesture);
+        window.removeEventListener('touchstart', handleFirstGesture);
+      };
+      window.addEventListener('pointerdown', handleFirstGesture, { once: true });
+      window.addEventListener('keydown', handleFirstGesture, { once: true });
+      window.addEventListener('touchstart', handleFirstGesture, { once: true });
+
+      // Attempt automatic autoplay on load
+      window.addEventListener('DOMContentLoaded', () => {
+        void this.startMusicAfterGesture();
+      });
+      // Also try immediately if already loaded
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        void this.startMusicAfterGesture();
+      }
+    }
+  }
 
   public subscribe(fn: () => void): () => void {
     this.listeners.add(fn);
@@ -53,10 +80,6 @@ class SoundEngine {
     return this.audioCtx;
   }
 
-  /**
-   * Checks gently whether the configured MP3 exists before trying to play.
-   * Remains in silent mode if no file has been placed yet.
-   */
   public async checkTrackAvailability(): Promise<boolean> {
     if (this.mp3Available !== null) return this.mp3Available;
     try {
@@ -81,7 +104,6 @@ class SoundEngine {
     this.ensureContext();
     const available = await this.checkTrackAvailability();
     if (!available) {
-      // Respect "Silent mode until an MP3 file is added"
       this.isPlaying = false;
       this.notify();
       return;
@@ -180,13 +202,25 @@ class SoundEngine {
   }
 
   /**
-   * Soft airy whoosh + gentle powdery snow & dry leaf rustle when blowing or brushing snow.
+   * Dry leaves rustling MP3 + soft airy whoosh when clearing snow and leaves.
    */
   public playSnowScatterSfx(strength = 0.7): void {
     if (this.isMuted) return;
     const nowMs = performance.now();
-    if (nowMs - this.lastSnowSfxAt < 180) return;
+    if (nowMs - this.lastSnowSfxAt < 220) return;
     this.lastSnowSfxAt = nowMs;
+
+    // Play uploaded dry-leaves-rustling.mp3
+    try {
+      if (!this.leafAudioEl) {
+        this.leafAudioEl = new Audio('/audio/dry-leaves-rustling.mp3');
+      }
+      const clone = this.leafAudioEl.cloneNode() as HTMLAudioElement;
+      clone.volume = Math.min(1, 0.45 * strength);
+      void clone.play().catch(() => {});
+    } catch {
+      // Fallback
+    }
 
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -204,51 +238,31 @@ class SoundEngine {
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
-    // Airy breath-band filter
     const airFilter = ctx.createBiquadFilter();
     airFilter.type = 'bandpass';
     airFilter.frequency.setValueAtTime(650 + strength * 350, now);
     airFilter.frequency.exponentialRampToValueAtTime(1400, now + duration);
     airFilter.Q.value = 1.4;
 
-    // Crisp dry leaf rustle high-shelf
-    const leafFilter = ctx.createBiquadFilter();
-    leafFilter.type = 'highpass';
-    leafFilter.frequency.value = 2600;
-
     const airGain = ctx.createGain();
     airGain.gain.setValueAtTime(0.001, now);
-    airGain.gain.linearRampToValueAtTime(0.08 * strength, now + 0.05);
+    airGain.gain.linearRampToValueAtTime(0.06 * strength, now + 0.05);
     airGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-    const leafGain = ctx.createGain();
-    leafGain.gain.setValueAtTime(0.001, now);
-    leafGain.gain.linearRampToValueAtTime(0.025 * strength, now + 0.04);
-    leafGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.85);
 
     noise.connect(airFilter);
     airFilter.connect(airGain);
     airGain.connect(ctx.destination);
 
-    noise.connect(leafFilter);
-    leafFilter.connect(leafGain);
-    leafGain.connect(ctx.destination);
-
     noise.start(now);
     noise.stop(now + duration);
   }
 
-  /**
-   * Brass lock click + mechanical latch release when Kylah taps the chest.
-   */
   public playChestUnlockSfx(): void {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-
-    // 1. Crisp metallic latch click
     const clickOsc = ctx.createOscillator();
     const clickGain = ctx.createGain();
     clickOsc.type = 'triangle';
@@ -261,7 +275,6 @@ class SoundEngine {
     clickOsc.start(now);
     clickOsc.stop(now + 0.09);
 
-    // 2. Second unhooked tumbler clink + brass ring resonance
     const clinkTime = now + 0.14;
     const brassOsc1 = ctx.createOscillator();
     const brassOsc2 = ctx.createOscillator();
@@ -282,17 +295,28 @@ class SoundEngine {
   }
 
   /**
-   * Aged wooden & iron hinge groaning/creaking synchronized with the chest lid opening.
+   * Chest opening MP3 (`chest-opening.mp3`) + procedural wooden hinge creak.
    */
   public playHingeCreakSfx(): void {
     if (this.isMuted) return;
+
+    // Play uploaded chest-opening.mp3
+    try {
+      if (!this.chestAudioEl) {
+        this.chestAudioEl = new Audio('/audio/chest-opening.mp3');
+      }
+      const clone = this.chestAudioEl.cloneNode() as HTMLAudioElement;
+      clone.volume = 0.75;
+      void clone.play().catch(() => {});
+    } catch {
+      // Fallback
+    }
+
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const start = ctx.currentTime + 0.28;
+    const start = ctx.currentTime + 0.1;
     const duration = 1.65;
-
-    // Sawtooth core modulated in frequency & pulse rate to evoke stick-slip hinge groan
     const osc = ctx.createOscillator();
     const subOsc = ctx.createOscillator();
     const lfo = ctx.createOscillator();
@@ -311,7 +335,6 @@ class SoundEngine {
     subOsc.frequency.linearRampToValueAtTime(79, start + 0.7);
     subOsc.frequency.linearRampToValueAtTime(58, start + duration);
 
-    // Stick-slip creak modulation
     lfo.type = 'sine';
     lfo.frequency.setValueAtTime(14, start);
     lfo.frequency.linearRampToValueAtTime(9, start + duration);
@@ -319,7 +342,6 @@ class SoundEngine {
     lfo.connect(lfoGain);
     lfoGain.connect(osc.frequency);
 
-    // Wooden body formant filter
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(360, start);
     filter.frequency.linearRampToValueAtTime(520, start + 0.8);
@@ -327,8 +349,8 @@ class SoundEngine {
     filter.Q.value = 3.2;
 
     masterGain.gain.setValueAtTime(0.001, start);
-    masterGain.gain.linearRampToValueAtTime(0.14, start + 0.18);
-    masterGain.gain.setValueAtTime(0.12, start + 0.9);
+    masterGain.gain.linearRampToValueAtTime(0.12, start + 0.18);
+    masterGain.gain.setValueAtTime(0.1, start + 0.9);
     masterGain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(filter);
@@ -344,16 +366,12 @@ class SoundEngine {
     lfo.stop(start + duration + 0.05);
   }
 
-  /**
-   * Warm golden harmonic shimmer as light spills out and the letter floats upward.
-   */
   public playLetterFloatSfx(): void {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const start = ctx.currentTime + 1.15;
-    // Gentle warm major-9th arpeggio notes
     const freqs = [523.25, 659.25, 783.99, 987.77, 1174.66];
     freqs.forEach((freq, idx) => {
       const t = start + idx * 0.14;

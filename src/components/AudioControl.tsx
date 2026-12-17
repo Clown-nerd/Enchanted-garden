@@ -17,7 +17,7 @@ export const AudioControl: React.FC = () => {
   const hasMp3 = state.mp3Available === true;
 
   return (
-    <div className="relative flex items-center gap-1.5 rounded-lg bg-[#0f1b2b]/88 border border-[#f4c878]/25 px-2.5 py-1.5 text-[#f2f3f2] shadow-lg">
+    <div className="relative flex items-center gap-2 rounded-full bg-[#172B25]/80 backdrop-blur-md border border-[#D9B66F]/40 px-3.5 py-1.5 text-[#F5EBDD] shadow-[0_8px_32px_rgba(23,43,37,0.4)]">
       <button
         type="button"
         onClick={() => void soundEngine.togglePlay()}

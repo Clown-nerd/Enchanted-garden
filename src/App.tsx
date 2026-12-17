@@ -447,13 +447,13 @@ export default function App() {
       {/* ================================================================= */}
       {/* COMPACT COLLAPSIBLE BOTTOM CONTROL DOCK (<= 15% MOBILE HEIGHT)    */}
       {/* ================================================================= */}
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-[95vw] max-w-[920px] pointer-events-none">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center w-[95vw] max-w-[940px] pointer-events-none">
         <button
           type="button"
           onClick={() => setHudCollapsed((c) => !c)}
           aria-expanded={!hudCollapsed}
           aria-label={hudCollapsed ? 'Show garden controls' : 'Hide garden controls'}
-          className="pointer-events-auto mb-1 inline-flex items-center gap-1 rounded-t-lg bg-[#0f1b2b]/88 border border-b-0 border-[#f4c878]/25 px-3 py-1 text-[11px] font-medium text-[#dce4ea] hover:text-[#ffe9c4] transition-colors focus-visible:outline-2 focus-visible:outline-[#f4c878]"
+          className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#172B25]/75 backdrop-blur-md border border-[#D9B66F]/30 px-4 py-1 text-[11px] font-medium text-[#F5EBDD] hover:text-[#FFF9EF] hover:bg-[#172B25]/90 shadow-[0_8px_32px_rgba(23,43,37,0.5)] transition-all focus-visible:outline-2 focus-visible:outline-[#D9B66F]"
         >
           {hudCollapsed ? (
             <>
@@ -471,10 +471,10 @@ export default function App() {
         {!hudCollapsed && (
           <nav
             aria-label="Garden chapter navigation and controls"
-            className="pointer-events-auto w-full rounded-xl bg-[#0f1b2b]/90 border border-[#f4c878]/25 px-2.5 py-2 shadow-2xl flex items-center justify-between gap-2"
+            className="pointer-events-auto w-full rounded-full bg-[#172B25]/85 backdrop-blur-xl border border-[#D9B66F]/40 px-4 py-2.5 shadow-[0_16px_48px_rgba(15,28,24,0.65)] flex items-center justify-between gap-3"
           >
             {/* Subtle horizontal scrollable chapter waypoint rail */}
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               {JOURNEY_STOPS.map((stop, idx) => {
                 const nextP =
                   idx < JOURNEY_STOPS.length - 1
@@ -489,10 +489,10 @@ export default function App() {
                     key={stop.id}
                     type="button"
                     onClick={() => scrollToProgress(stop.progress)}
-                    className={`min-h-[38px] px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#f4c878] ${
+                    className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-all focus-visible:outline-2 focus-visible:outline-[#D9B66F] ${
                       isActive
-                        ? 'bg-[#f4c878] text-[#0f1b2b]'
-                        : 'text-[#dce4ea] hover:bg-white/10 hover:text-[#ffe9c4]'
+                        ? 'bg-[#D9B66F] text-[#172B25] font-semibold shadow-[0_4px_16px_rgba(217,182,111,0.45)]'
+                        : 'text-[#F5EBDD]/90 hover:bg-white/10 hover:text-[#FFF9EF]'
                     }`}
                   >
                     {stop.label}
@@ -501,8 +501,8 @@ export default function App() {
               })}
             </div>
 
-            {/* Motion sensor opt-in + Audio Control */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            {/* Motion sensor opt-in + Quality Selector + Audio Control */}
+            <div className="flex items-center gap-2 shrink-0">
               {motionSupported && (
                 <button
                   type="button"
@@ -510,15 +510,15 @@ export default function App() {
                   title={GARDEN_CONFIG.interactions.motionPromptDescription}
                   aria-pressed={motionEnabled}
                   aria-label={GARDEN_CONFIG.interactions.motionPromptTitle}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors focus-visible:outline-2 focus-visible:outline-[#f4c878] whitespace-nowrap ${
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-all focus-visible:outline-2 focus-visible:outline-[#D9B66F] whitespace-nowrap ${
                     motionEnabled
-                      ? 'bg-[#53bfc0]/25 border-[#53bfc0]/60 text-[#dce8ed]'
-                      : 'bg-white/5 border-white/15 text-[#dce4ea] hover:bg-white/10'
+                      ? 'bg-[#53BCAD]/25 border-[#53BCAD]/60 text-[#FFF9EF]'
+                      : 'bg-white/5 border-white/15 text-[#F5EBDD] hover:bg-white/10'
                   }`}
                 >
                   <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden md:inline">
-                    {motionEnabled ? 'Garden tilt on' : 'Let garden move'}
+                    {motionEnabled ? 'Tilt on' : 'Tilt'}
                   </span>
                 </button>
               )}
@@ -527,7 +527,7 @@ export default function App() {
                 value={qualityMode}
                 onChange={(e) => setQualityMode(e.target.value as QualityMode)}
                 aria-label="Quality Mode"
-                className="bg-[#0f1b2b] border border-[#f4c878]/30 rounded-lg px-2.5 py-1.5 text-xs text-[#ffe9c4] focus:outline-none focus:ring-1 focus:ring-[#f4c878]"
+                className="bg-[#172B25] border border-[#D9B66F]/40 rounded-full px-3 py-1.5 text-xs text-[#FFF9EF] focus:outline-none focus:ring-1 focus:ring-[#D9B66F] cursor-pointer shadow-inner"
               >
                 <option value="auto">Auto</option>
                 <option value="high">High</option>
@@ -541,7 +541,7 @@ export default function App() {
         )}
 
         {motionError && !hudCollapsed && (
-          <p className="mt-1 text-[11px] text-[#f5cfd2] bg-[#0f1b2b]/90 px-2.5 py-0.5 rounded">
+          <p className="mt-1 text-[11px] text-[#dda5a3] bg-[#172B25]/90 px-3 py-0.5 rounded-full border border-[#dda5a3]/30">
             {motionError}
           </p>
         )}
